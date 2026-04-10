@@ -1,1 +1,92 @@
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BIO PRO | CKR</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        :root {
+            --bg: #0f172a; --card-bg: #1e293b; --text: #f1f5f9;
+            --text-muted: #94a3b8; --border: #334155; --primary: #38bdf8;
+            --input-bg: #0f172a; --shadow: 0 10px 15px -3px rgba(0,0,0,0.5);
+        }
+        [data-theme="light"] {
+            --bg: #f8fafc; --card-bg: #ffffff; --text: #1e293b;
+            --text-muted: #64748b; --border: #e2e8f0; --primary: #0ea5e9;
+            --input-bg: #f1f5f9; --shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 15px; transition: 0.3s; }
+        .app-card { background-color: var(--card-bg); width: 100%; max-width: 350px; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+        .header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; color: var(--primary); }
+        .theme-toggle { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 5px; }
+        .content { padding: 20px; }
+        .label { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
+        .input-field { width: 100%; padding: 10px 12px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 13px; margin-bottom: 15px; }
+        .btn { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .btn:active { transform: scale(0.97); }
+        .colors-section { margin-top: 15px; border-top: 1px solid var(--border); padding-top: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .pill { height: 28px; border-radius: 4px; cursor: pointer; font-size: 9px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(0,0,0,0.1); }
+        footer { text-align: center; font-size: 9px; color: var(--text-muted); padding: 15px; opacity: 0.6; }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="app-card">
+        <div class="header">
+            <div class="brand"><i data-feather="box"></i> <span>CKR BIO TOOL</span></div>
+            <button class="theme-toggle" onclick="toggleTheme()"><i data-feather="sun" id="tIcon"></i></button>
+        </div>
+        <div class="content">
+            <div class="label"><i data-feather="key" style="width:12px"></i> Token</div>
+            <input type="text" id="token" class="input-field" placeholder="Paste Token">
+            <div class="label"><i data-feather="edit-3" style="width:12px"></i> New Bio</div>
+            <input type="text" id="bio" class="input-field" placeholder="Enter Bio Name">
+            <button class="btn" onclick="updateBio()" id="btn"><i data-feather="check-circle"></i> Update Now</button>
+            <div class="colors-section">
+                <div class="grid">
+                    <div class="pill" style="background:#ff0000; color:white" onclick="cp('[FF0000]')">RED</div>
+                    <div class="pill" style="background:#00ff00; color:black" onclick="cp('[00FF00]')">GRN</div>
+                    <div class="pill" style="background:#0000ff; color:white" onclick="cp('[0000FF]')">BLU</div>
+                    <div class="pill" style="background:#ffff00; color:black" onclick="cp('[FFFF00]')">YEL</div>
+                    <div class="pill" style="background:#ffffff; color:black" onclick="cp('[FFFFFF]')">WHT</div>
+                </div>
+            </div>
+        </div>
+        <footer>Design by CKR UNKNOWN</footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <script>
+        feather.replace();
+        const notyf = new Notyf({duration: 2000, position: {x:'center', y:'bottom'}});
+        function toggleTheme() {
+            const b = document.body;
+            b.setAttribute('data-theme', b.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+            document.getElementById('tIcon').setAttribute('data-feather', b.getAttribute('data-theme') === 'dark' ? 'sun' : 'moon');
+            feather.replace();
+        }
+        function cp(c) { navigator.clipboard.writeText(c); notyf.success('Copied: ' + c); }
+        async function updateBio() {
+            const t = document.getElementById('token').value;
+            const b = document.getElementById('bio').value;
+            const btn = document.getElementById('btn');
+            if(!t || !b) return notyf.error('Fill all fields!');
+            btn.disabled = true; btn.style.opacity = '0.5';
+            try {
+                const res = await fetch('/update_bio', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({token: t, bio: b})
+                });
+                const d = await res.json();
+                if(d.status === 'success') notyf.success(d.message);
+                else notyf.error(d.message);
+            } catch(e) { notyf.error('API Error!'); }
+            btn.disabled = false; btn.style.opacity = '1';
+        }
+    </script>
+</body>
+</html>
